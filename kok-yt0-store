@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>KoK YT0 — Robux Store</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <!-- Stripe.js -->
+  <script src="https://js.stripe.com/v3/"></script>
+  <style>
+    :root{
+      --red:#ff1f1f;--red2:#8b0000;
+      --gold:#ffd700;--gold2:#b8860b;
+      --bg:#060608;--card:#131318;
+      --border:rgba(255,31,31,0.22);
+      --text:#efefef;--muted:#666;--muted2:#999;
+    }
+    *{margin:0;padding:0;box-sizing:border-box;}
+    html{scroll-behavior:smooth;}
+    body{background:var(--bg);color:var(--text);font-family:'Rajdhani',sans-serif;overflow-x:hidden;}
+    .bg-glow{position:fixed;inset:0;pointer-events:none;z-index:0;
+      background:radial-gradient(ellipse 80% 45% at 50% -5%,rgba(255,31,31,0.13) 0%,transparent 65%),
+                radial-gradient(ellipse 50% 50% at 95% 95%,rgba(255,215,0,0.05) 0%,transparent 60%);}
+    .bg-grid{position:fixed;inset:0;pointer-events:none;z-index:0;
+      background-image:linear-gradient(rgba(255,31,31,0.03) 1px,transparent 1px),
+                       linear-gradient(90deg,rgba(255,31,31,0.03) 1px,transparent 1px);
+      background-size:48px 48px;}
+
+    /* TICKER */
+    .ticker{position:relative;z-index:5;background:rgba(255,31,31,0.08);border-bottom:1px solid rgba(255,31,31,0.18);padding:8px 0;overflow:hidden;white-space:nowrap;}
+    .ticker-track{display:inline-block;animation:tick 25s linear infinite;}
+    .ticker-track span{color:var(--gold);font-size:0.78rem;font-weight:700;letter-spacing:2px;}
+    .ticker-track .dot{color:var(--red);margin:0 18px;}
+    @keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+    /* HEADER */
+    header{position:sticky;top:0;z-index:100;height:68px;padding:0 5%;display:flex;align-items:center;justify-content:space-between;background:rgba(6,6,8,0.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);}
+    .logo-wrap{display:flex;align-items:center;gap:12px;}
+    .logo-icon{width:38px;height:38px;background:linear-gradient(135deg,var(--red),var(--red2));border-radius:10px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 16px rgba(255,31,31,0.4);}
+    .logo-text{font-family:'Orbitron',monospace;font-size:1.2rem;font-weight:900;letter-spacing:3px;background:linear-gradient(130deg,#fff 30%,var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+    .logo-sub{font-size:0.6rem;letter-spacing:3px;color:var(--muted2);display:block;margin-top:-3px;font-weight:600;}
+    nav{display:flex;gap:8px;}
+    nav a{color:var(--muted2);text-decoration:none;font-size:0.85rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:7px 14px;border-radius:6px;transition:all 0.2s;}
+    nav a:hover{color:#fff;background:rgba(255,255,255,0.06);}
+    .nav-buy{background:linear-gradient(135deg,var(--red),var(--red2)) !important;color:#fff !important;box-shadow:0 0 14px rgba(255,31,31,0.35);}
+    .nav-buy:hover{box-shadow:0 0 24px rgba(255,31,31,0.6) !important;transform:translateY(-1px);}
+
+    /* HERO */
+    .hero{position:relative;z-index:1;padding:110px 5% 90px;text-align:center;}
+    .hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(255,215,0,0.07);border:1px solid rgba(255,215,0,0.25);color:var(--gold);padding:6px 20px;border-radius:999px;font-size:0.75rem;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;margin-bottom:30px;}
+    .pulse-dot{width:7px;height:7px;background:var(--gold);border-radius:50%;animation:pulse 1.4s ease-in-out infinite;}
+    @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.3;transform:scale(0.7)}}
+    .hero h1{font-family:'Orbitron',monospace;font-size:clamp(2.6rem,7vw,5.8rem);font-weight:900;line-height:1.04;color:#fff;margin-bottom:24px;text-shadow:0 0 100px rgba(255,31,31,0.2);}
+    .hero h1 .accent{background:linear-gradient(130deg,var(--red) 20%,var(--gold) 80%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+    .hero-desc{font-size:1.1rem;color:var(--muted2);max-width:480px;margin:0 auto 50px;line-height:1.85;}
+    .hero-btns{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;}
+    .btn-primary{background:linear-gradient(135deg,var(--red),var(--red2));color:#fff;padding:15px 42px;border:none;border-radius:10px;font-family:'Rajdhani',sans-serif;font-size:1rem;font-weight:700;letter-spacing:1.5px;cursor:pointer;text-decoration:none;display:inline-block;transition:all 0.3s;box-shadow:0 4px 28px rgba(255,31,31,0.35);text-transform:uppercase;}
+    .btn-primary:hover{transform:translateY(-3px);box-shadow:0 10px 40px rgba(255,31,31,0.55);}
+    .btn-outline{background:transparent;color:var(--gold);border:1.5px solid rgba(255,215,0,0.4);padding:15px 42px;border-radius:10px;font-family:'Rajdhani',sans-serif;font-size:1rem;font-weight:700;letter-spacing:1.5px;cursor:pointer;text-decoration:none;display:inline-block;transition:all 0.3s;text-transform:uppercase;}
+    .btn-outline:hover{background:rgba(255,215,0,0.07);border-color:var(--gold);transform:translateY(-3px);}
+
+    /* STATS */
+    .stats-strip{position:relative;z-index:1;display:flex;justify-content:center;background:rgba(13,13,16,0.8);border-top:1px solid var(--border);border-bottom:1px solid var(--border);flex-wrap:wrap;}
+    .stat{flex:1;min-width:150px;text-align:center;padding:26px 16px;border-right:1px solid var(--border);}
+    .stat:last-child{border-right:none;}
+    .stat-val{font-family:'Orbitron',monospace;font-size:1.8rem;font-weight:900;color:var(--gold);display:block;margin-bottom:4px;}
+    .stat-lbl{font-size:0.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:2px;}
+
+    /* SECTION */
+    .section{position:relative;z-index:1;padding:90px 5%;}
+    .sec-title{text-align:center;margin-bottom:60px;}
+    .sec-title .eyebrow{display:inline-block;color:var(--red);font-size:0.75rem;font-weight:700;letter-spacing:3px;text-transform:uppercase;margin-bottom:12px;}
+    .sec-title h2{font-family:'Orbitron',monospace;font-size:clamp(1.6rem,3.5vw,2.5rem);font-weight:700;color:#fff;margin-bottom:10px;}
+    .sec-title p{color:var(--muted2);font-size:0.97rem;}
+
+    /* PACKAGES */
+    .pkg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:20px;max-width:1140px;margin:0 auto;}
+    .pkg{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:34px 28px;text-align:center;position:relative;transition:all 0.35s;overflow:hidden;cursor:pointer;}
+    .pkg-shine{position:absolute;top:0;left:-100%;width:60%;height:100%;background:linear-gradient(105deg,transparent,rgba(255,255,255,0.03),transparent);transition:left 0.6s;pointer-events:none;}
+    .pkg:hover .pkg-shine{left:150%;}
+    .pkg:hover{border-color:rgba(255,31,31,0.6);transform:translateY(-10px);box-shadow:0 24px 60px rgba(255,31,31,0.15);}
+    .pkg.featured{border-color:rgba(255,215,0,0.35);background:linear-gradient(160deg,#17170e,#131318);}
+    .pkg.featured:hover{border-color:var(--gold);box-shadow:0 24px 60px rgba(255,215,0,0.12);}
+    .pkg-tag{position:absolute;top:16px;right:16px;font-size:0.62rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:4px 11px;border-radius:999px;}
+    .pkg-tag.red{background:var(--red);color:#fff;}
+    .pkg-tag.gold{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#000;}
+    .pkg-icon{width:80px;height:80px;margin:0 auto 20px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#1c1c22,#252530);border:2px solid var(--border);transition:all 0.3s;}
+    .pkg:hover .pkg-icon{border-color:rgba(255,31,31,0.5);box-shadow:0 0 24px rgba(255,31,31,0.2);}
+    .pkg.featured .pkg-icon{border-color:rgba(255,215,0,0.3);}
+    .pkg-amount{font-family:'Orbitron',monospace;font-size:2.2rem;font-weight:900;color:var(--gold);}
+    .pkg-unit{font-size:0.72rem;color:var(--muted);letter-spacing:3px;text-transform:uppercase;margin:3px 0 16px;}
+    .divider{width:40px;height:2px;background:linear-gradient(90deg,transparent,var(--border),transparent);margin:0 auto 16px;}
+    .pkg-price{font-size:1.75rem;font-weight:700;color:#fff;margin-bottom:4px;}
+    .pkg-price-old{font-size:0.82rem;color:var(--muted);text-decoration:line-through;margin-bottom:20px;}
+    .pkg-features{list-style:none;text-align:left;margin-bottom:26px;}
+    .pkg-features li{font-size:0.88rem;color:#bbb;padding:6px 0;display:flex;align-items:center;gap:9px;border-bottom:1px solid rgba(255,255,255,0.04);}
+    .pkg-features li:last-child{border-bottom:none;}
+    .pkg-features li::before{content:'✓';color:var(--red);font-weight:900;font-size:0.75rem;width:18px;height:18px;background:rgba(255,31,31,0.12);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+    .pkg.featured .pkg-features li::before{color:var(--gold);background:rgba(255,215,0,0.1);}
+    .pkg-btn{width:100%;padding:14px;border:none;border-radius:10px;font-family:'Rajdhani',sans-serif;font-size:1rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;transition:all 0.3s;}
+    .pkg-btn-red{background:linear-gradient(135deg,var(--red),var(--red2));color:#fff;box-shadow:0 4px 20px rgba(255,31,31,0.3);}
+    .pkg-btn-red:hover{box-shadow:0 8px 30px rgba(255,31,31,0.55);transform:scale(1.02);}
+    .pkg-btn-gold{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#000;}
+    .pkg-btn-gold:hover{box-shadow:0 8px 30px rgba(255,215,0,0.35);transform:scale(1.02);}
+
+    /* HOW IT WORKS */
+    .how-section{position:relative;z-index:1;padding:90px 5%;border-top:1px solid var(--border);}
+    .steps-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;max-width:960px;margin:0 auto;}
+    .step{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:34px 22px;text-align:center;transition:all 0.3s;}
+    .step:hover{border-color:rgba(255,215,0,0.3);transform:translateY(-6px);}
+    .step-n{width:50px;height:50px;background:linear-gradient(135deg,var(--red),var(--red2));border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Orbitron',monospace;font-weight:900;font-size:1.1rem;color:#fff;margin:0 auto 18px;box-shadow:0 4px 20px rgba(255,31,31,0.4);}
+    .step h3{font-size:1rem;font-weight:700;color:#fff;margin-bottom:9px;}
+    .step p{font-size:0.84rem;color:var(--muted2);line-height:1.7;}
+
+    /* WHY US */
+    .why-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:16px;max-width:980px;margin:0 auto;}
+    .why-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:28px 20px;text-align:center;transition:all 0.3s;}
+    .why-card:hover{border-color:rgba(255,215,0,0.3);transform:translateY(-5px);}
+    .why-icon{font-size:2rem;margin-bottom:12px;display:block;}
+    .why-card h3{font-size:0.92rem;font-weight:700;color:#ddd;margin-bottom:7px;}
+    .why-card p{font-size:0.8rem;color:var(--muted);line-height:1.65;}
+
+    /* CONTACT */
+    .contact-section{position:relative;z-index:1;padding:90px 5%;text-align:center;border-top:1px solid var(--border);}
+    .contact-box{max-width:580px;margin:0 auto;background:linear-gradient(160deg,#141418,#0e0e12);border:1px solid var(--border);border-radius:24px;padding:54px 46px;}
+    .contact-box h2{font-family:'Orbitron',monospace;font-size:1.55rem;color:#fff;margin-bottom:12px;}
+    .contact-box p{color:var(--muted2);font-size:0.95rem;line-height:1.8;margin-bottom:34px;}
+    .contact-btns{display:flex;gap:13px;justify-content:center;flex-wrap:wrap;}
+    .c-btn{display:inline-flex;align-items:center;gap:9px;padding:14px 28px;border-radius:11px;font-family:'Rajdhani',sans-serif;font-size:0.95rem;font-weight:700;letter-spacing:1px;text-decoration:none;transition:all 0.25s;border:none;cursor:pointer;text-transform:uppercase;}
+    .c-btn.tg{background:linear-gradient(135deg,#229ED9,#1475a0);color:#fff;}
+    .c-btn.tg:hover{box-shadow:0 8px 28px rgba(34,158,217,0.5);transform:translateY(-3px);}
+    .c-btn.wa{background:linear-gradient(135deg,#25D366,#1a9e4c);color:#fff;}
+    .c-btn.wa:hover{box-shadow:0 8px 28px rgba(37,211,102,0.5);transform:translateY(-3px);}
+    .c-btn.yt{background:linear-gradient(135deg,#FF0000,#aa0000);color:#fff;}
+    .c-btn.yt:hover{box-shadow:0 8px 28px rgba(255,0,0,0.5);transform:translateY(-3px);}
+
+    footer{position:relative;z-index:1;padding:30px 5%;text-align:center;border-top:1px solid var(--border);color:var(--muted);font-size:0.82rem;line-height:2;}
+    footer .brand{color:var(--red);font-weight:700;}
+
+    /* ══════════════ MODAL ══════════════ */
+    .overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.92);z-index:300;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(8px);}
+    .overlay.on{display:flex;}
+    .modal{background:linear-gradient(160deg,#1a1a20,#101014);border:1px solid rgba(255,31,31,0.4);border-radius:24px;max-width:480px;width:100%;box-shadow:0 0 120px rgba(255,31,31,0.18);animation:popIn 0.32s cubic-bezier(.34,1.56,.64,1);overflow:hidden;max-height:92vh;overflow-y:auto;}
+    @keyframes popIn{from{transform:scale(0.75);opacity:0}to{transform:scale(1);opacity:1}}
+
+    /* modal top */
+    .modal-top{background:linear-gradient(135deg,rgba(255,31,31,0.12),rgba(255,215,0,0.06));border-bottom:1px solid rgba(255,31,31,0.2);padding:24px 30px 20px;text-align:center;position:relative;}
+    .modal-close-x{position:absolute;top:14px;left:16px;background:rgba(255,255,255,0.07);border:none;color:var(--muted2);width:30px;height:30px;border-radius:50%;font-size:1rem;cursor:pointer;transition:all 0.2s;display:flex;align-items:center;justify-content:center;}
+    .modal-close-x:hover{background:rgba(255,31,31,0.2);color:#fff;}
+    .modal-robux-icon{width:58px;height:58px;background:linear-gradient(135deg,#1c1c22,#252530);border:2px solid rgba(255,215,0,0.3);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;}
+    .modal-top h3{font-family:'Orbitron',monospace;font-size:0.9rem;color:#aaa;margin-bottom:4px;letter-spacing:1px;text-transform:uppercase;}
+    .modal-amount{font-family:'Orbitron',monospace;font-size:2rem;font-weight:900;background:linear-gradient(130deg,var(--gold),#fff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+    .modal-price-row{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:6px;}
+    .modal-price{font-size:1.4rem;font-weight:700;color:#fff;}
+    .modal-price-old{font-size:0.85rem;color:var(--muted);text-decoration:line-through;}
+
+    /* modal body */
+    .modal-body{padding:24px 28px 28px;}
+    .modal-section-label{font-size:0.7rem;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--muted);margin-bottom:12px;}
+
+    /* username input */
+    .username-row{margin-bottom:20px;}
+    .username-input{width:100%;background:rgba(255,255,255,0.05);border:1.5px solid rgba(255,255,255,0.1);border-radius:10px;padding:13px 16px;color:#fff;font-family:'Rajdhani',sans-serif;font-size:1rem;font-weight:600;transition:all 0.2s;outline:none;}
+    .username-input::placeholder{color:var(--muted);}
+    .username-input:focus{border-color:rgba(255,215,0,0.5);background:rgba(255,215,0,0.04);}
+
+    /* payment tabs */
+    .pay-tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px;}
+    .pay-tab{background:rgba(255,255,255,0.04);border:1.5px solid rgba(255,255,255,0.08);border-radius:12px;padding:14px 10px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;transition:all 0.22s;}
+    .pay-tab:hover{border-color:rgba(255,215,0,0.3);background:rgba(255,215,0,0.04);}
+    .pay-tab.active{border-color:var(--gold);background:rgba(255,215,0,0.08);box-shadow:0 0 16px rgba(255,215,0,0.1);}
+    .pay-tab-icon{font-size:1.6rem;line-height:1;}
+    .pay-tab-name{font-size:0.8rem;font-weight:700;color:#ccc;}
+    .pay-tab-sub{font-size:0.68rem;color:var(--muted);}
+    .pay-tab.active .pay-tab-name{color:var(--gold);}
+
+    /* panels */
+    .pay-panel{display:none;}
+    .pay-panel.active{display:block;animation:fadeIn 0.25s ease;}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+    /* stripe panel */
+    .stripe-card-wrap{background:rgba(255,255,255,0.04);border:1.5px solid rgba(255,255,255,0.1);border-radius:12px;padding:16px;margin-bottom:14px;transition:border-color 0.2s;}
+    .stripe-card-wrap:focus-within{border-color:rgba(255,215,0,0.4);}
+    #card-element{min-height:24px;}
+    #card-errors{color:#ff6b6b;font-size:0.82rem;margin-top:8px;min-height:18px;}
+    .stripe-pay-btn{width:100%;background:linear-gradient(135deg,#635bff,#4b44cc);color:#fff;border:none;border-radius:10px;padding:14px;font-family:'Rajdhani',sans-serif;font-size:1rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;transition:all 0.3s;display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:10px;}
+    .stripe-pay-btn:hover{box-shadow:0 6px 24px rgba(99,91,255,0.5);transform:translateY(-2px);}
+    .stripe-pay-btn:disabled{opacity:0.6;cursor:not-allowed;transform:none;}
+    .stripe-badge{display:flex;align-items:center;justify-content:center;gap:6px;font-size:0.72rem;color:var(--muted);margin-top:6px;}
+    .stripe-badge svg{width:38px;height:16px;opacity:0.5;}
+
+    /* crypto panel */
+    .crypto-addr-box{background:rgba(255,165,0,0.06);border:1.5px solid rgba(255,165,0,0.2);border-radius:12px;padding:16px;margin-bottom:14px;}
+    .crypto-network{display:inline-block;background:rgba(255,165,0,0.15);color:#ffaa00;font-size:0.7rem;font-weight:700;letter-spacing:1.5px;padding:3px 10px;border-radius:999px;margin-bottom:10px;text-transform:uppercase;}
+    .crypto-addr-label{font-size:0.7rem;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;}
+    .crypto-addr-val{font-size:0.78rem;font-weight:700;color:#ffcc44;word-break:break-all;line-height:1.5;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;}
+    .copy-btn{background:rgba(255,204,68,0.12);border:1px solid rgba(255,204,68,0.3);color:#ffcc44;padding:4px 12px;border-radius:6px;font-size:0.7rem;font-weight:700;cursor:pointer;transition:all 0.2s;font-family:'Rajdhani',sans-serif;white-space:nowrap;flex-shrink:0;}
+    .copy-btn:hover{background:rgba(255,204,68,0.25);}
+    .copy-btn.copied{color:#4caf50;border-color:#4caf50;background:rgba(76,175,80,0.12);}
+    .crypto-amount-box{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:12px 14px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;}
+    .crypto-amount-label{font-size:0.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;}
+    .crypto-amount-val{font-family:'Orbitron',monospace;font-size:1rem;font-weight:700;color:#ffcc44;}
+    .crypto-instr{font-size:0.8rem;color:var(--muted2);line-height:1.7;background:rgba(255,255,255,0.03);border-radius:10px;padding:12px 14px;margin-bottom:14px;}
+    .crypto-instr strong{color:#fff;}
+    .crypto-confirm-btn{width:100%;background:linear-gradient(135deg,#f7931a,#e07b00);color:#fff;border:none;border-radius:10px;padding:13px;font-family:'Rajdhani',sans-serif;font-size:1rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;transition:all 0.3s;display:flex;align-items:center;justify-content:center;gap:8px;}
+    .crypto-confirm-btn:hover{box-shadow:0 6px 24px rgba(247,147,26,0.45);transform:translateY(-2px);}
+
+    /* spinner */
+    .spinner{width:18px;height:18px;border:2px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin 0.7s linear infinite;display:none;}
+    @keyframes spin{to{transform:rotate(360deg)}}
+
+    .modal-close-btn{width:100%;background:rgba(255,31,31,0.07);border:1px solid rgba(255,31,31,0.2);color:var(--muted2);padding:11px;border-radius:10px;font-family:'Rajdhani',sans-serif;font-size:0.88rem;font-weight:600;cursor:pointer;transition:all 0.2s;letter-spacing:1px;margin-top:10px;}
+    .modal-close-btn:hover{border-color:var(--red);color:var(--red);}
+
+    @media(max-width:700px){
+      nav{display:none;}
+      .hero h1{font-size:2.3rem;}
+      .contact-box{padding:32px 22px;}
+      .stat{min-width:120px;}
+      .modal-body{padding:20px 18px 24px;}
+    }
+  </style>
+</head>
+<body>
+<div class="bg-glow"></div>
+<div class="bg-grid"></div>
+
+<svg style="display:none">
+  <symbol id="rx" viewBox="0 0 100 100">
+    <rect width="100" height="100" rx="22" fill="#ff1f1f"/>
+    <text x="50" y="68" text-anchor="middle" font-family="Arial Black,sans-serif" font-weight="900" font-size="58" fill="white">R$</text>
+  </symbol>
+  <symbol id="rx-gold" viewBox="0 0 100 100">
+    <rect width="100" height="100" rx="22" fill="#b8860b"/>
+    <text x="50" y="68" text-anchor="middle" font-family="Arial Black,sans-serif" font-weight="900" font-size="58" fill="white">R$</text>
+  </symbol>
+</svg>
+
+<!-- TICKER -->
+<div class="ticker">
+  <span class="ticker-track">
+    <span>⚡ ROBUX SENT DIRECTLY TO YOUR ACCOUNT</span><span class="dot">◆</span>
+    <span>NO GIFT CARDS — REAL ROBUX</span><span class="dot">◆</span>
+    <span>DELIVERY UNDER 5 MINUTES</span><span class="dot">◆</span>
+    <span>SECURE PAYMENTS VIA STRIPE &amp; CRYPTO</span><span class="dot">◆</span>
+    <span>500+ HAPPY CUSTOMERS</span><span class="dot">◆</span>
+    <span>24/7 SUPPORT</span><span class="dot">◆</span>
+    <span>⚡ ROBUX SENT DIRECTLY TO YOUR ACCOUNT</span><span class="dot">◆</span>
+    <span>NO GIFT CARDS — REAL ROBUX</span><span class="dot">◆</span>
+    <span>DELIVERY UNDER 5 MINUTES</span><span class="dot">◆</span>
+    <span>SECURE PAYMENTS VIA STRIPE &amp; CRYPTO</span><span class="dot">◆</span>
+    <span>500+ HAPPY CUSTOMERS</span><span class="dot">◆</span>
+    <span>24/7 SUPPORT</span><span class="dot">◆</span>
+  </span>
+</div>
+
+<!-- HEADER -->
+<header>
+  <div class="logo-wrap">
+    <div class="logo-icon"><svg width="22" height="22" viewBox="0 0 100 100"><use href="#rx"/></svg></div>
+    <div>
+      <div class="logo-text">KoK YT0</div>
+      <span class="logo-sub">Robux Store</span>
+    </div>
+  </div>
+  <nav>
+    <a href="#packages">Packages</a>
+    <a href="#how">How It Works</a>
+    <a href="#why">Why Us</a>
+    <a href="#contact">Contact</a>
+    <a href="#packages" class="nav-buy">Buy Now</a>
+  </nav>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-badge"><div class="pulse-dot"></div> Live &amp; Trusted Store</div>
+  <h1>Get <span class="accent">Robux</span><br/>Sent to Your<br/>Account Instantly</h1>
+  <p class="hero-desc">No gift cards. No codes. We send Robux <strong style="color:#fff">directly to your Roblox username</strong> — fast, safe, and at the best price.</p>
+  <div class="hero-btns">
+    <a href="#packages" class="btn-primary">Browse Packages</a>
+    <a href="#contact" class="btn-outline">Contact Us</a>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-strip">
+  <div class="stat"><span class="stat-val">500+</span><div class="stat-lbl">Happy Customers</div></div>
+  <div class="stat"><span class="stat-val">&lt;5 Min</span><div class="stat-lbl">Delivery Time</div></div>
+  <div class="stat"><span class="stat-val">100%</span><div class="stat-lbl">Secure</div></div>
+  <div class="stat"><span class="stat-val">24/7</span><div class="stat-lbl">Support</div></div>
+  <div class="stat"><span class="stat-val">0</span><div class="stat-lbl">Passwords Needed</div></div>
+</div>
+
+<!-- PACKAGES -->
+<section class="section" id="packages">
+  <div class="sec-title">
+    <div class="eyebrow">◆ Robux Packages ◆</div>
+    <h2>Choose Your Amount</h2>
+    <p>Pick a package — we send the Robux straight to your account</p>
+  </div>
+  <div class="pkg-grid">
+
+    <div class="pkg" onclick="openModal(400,'$1.99','$2.50',199)">
+      <div class="pkg-shine"></div>
+      <div class="pkg-icon"><svg width="44" height="44" viewBox="0 0 100 100"><use href="#rx"/></svg></div>
+      <div class="pkg-amount">400</div><div class="pkg-unit">Robux</div>
+      <div class="divider"></div>
+      <div class="pkg-price">$1.99</div><div class="pkg-price-old">was $2.50</div>
+      <ul class="pkg-features">
+        <li>Sent directly to your account</li>
+        <li>Delivery under 5 minutes</li>
+        <li>All platforms supported</li>
+        <li>No password required</li>
+      </ul>
+      <button class="pkg-btn pkg-btn-red">Buy Now</button>
+    </div>
+
+    <div class="pkg" onclick="openModal(800,'$3.79','$5.00',379)">
+      <div class="pkg-shine"></div>
+      <div class="pkg-tag red">Best Value</div>
+      <div class="pkg-icon"><svg width="44" height="44" viewBox="0 0 100 100"><use href="#rx"/></svg></div>
+      <div class="pkg-amount">800</div><div class="pkg-unit">Robux</div>
+      <div class="divider"></div>
+      <div class="pkg-price">$3.79</div><div class="pkg-price-old">was $5.00</div>
+      <ul class="pkg-features">
+        <li>Sent directly to your account</li>
+        <li>Delivery under 5 minutes</li>
+        <li>All platforms supported</li>
+        <li>No password required</li>
+        <li>Special discount applied</li>
+      </ul>
+      <button class="pkg-btn pkg-btn-red">Buy Now</button>
+    </div>
+
+    <div class="pkg featured" onclick="openModal(1700,'$7.49','$10.00',749)">
+      <div class="pkg-shine"></div>
+      <div class="pkg-tag gold">⭐ Most Popular</div>
+      <div class="pkg-icon" style="border-color:rgba(255,215,0,0.3);">
+        <svg width="44" height="44" viewBox="0 0 100 100"><use href="#rx-gold"/></svg>
+      </div>
+      <div class="pkg-amount" style="background:linear-gradient(130deg,var(--gold),#fff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">1700</div>
+      <div class="pkg-unit">Robux</div>
+      <div class="divider" style="background:linear-gradient(90deg,transparent,rgba(255,215,0,0.3),transparent)"></div>
+      <div class="pkg-price">$7.49</div><div class="pkg-price-old">was $10.00</div>
+      <ul class="pkg-features">
+        <li>Sent directly to your account</li>
+        <li>Delivery under 5 minutes</li>
+        <li>All platforms supported</li>
+        <li>No password required</li>
+        <li>Big discount applied</li>
+        <li>Priority support</li>
+      </ul>
+      <button class="pkg-btn pkg-btn-gold">Buy Now</button>
+    </div>
+
+    <div class="pkg" onclick="openModal(4500,'$18.99','$28.00',1899)">
+      <div class="pkg-shine"></div>
+      <div class="pkg-tag red">Max Pack</div>
+      <div class="pkg-icon"><svg width="44" height="44" viewBox="0 0 100 100"><use href="#rx"/></svg></div>
+      <div class="pkg-amount">4500</div><div class="pkg-unit">Robux</div>
+      <div class="divider"></div>
+      <div class="pkg-price">$18.99</div><div class="pkg-price-old">was $28.00</div>
+      <ul class="pkg-features">
+        <li>Sent directly to your account</li>
+        <li>Delivery under 5 minutes</li>
+        <li>All platforms supported</li>
+        <li>No password required</li>
+        <li>Maximum discount</li>
+        <li>VIP priority support</li>
+      </ul>
+      <button class="pkg-btn pkg-btn-red">Buy Now</button>
+    </div>
+
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how-section" id="how">
+  <div class="sec-title">
+    <div class="eyebrow">◆ Process ◆</div>
+    <h2>How It Works</h2>
+    <p>Four simple steps — done in under 5 minutes</p>
+  </div>
+  <div class="steps-row">
+    <div class="step"><div class="step-n">1</div><h3>Choose Package</h3><p>Pick the Robux amount you want and click Buy Now.</p></div>
+    <div class="step"><div class="step-n">2</div><h3>Enter Username</h3><p>Type your Roblox username so we know where to send the Robux.</p></div>
+    <div class="step"><div class="step-n">3</div><h3>Pay Securely</h3><p>Pay with your card via Stripe or send crypto — 100% secure.</p></div>
+    <div class="step"><div class="step-n">4</div><h3>Robux Delivered!</h3><p>We receive your order and send Robux to your account instantly.</p></div>
+  </div>
+</section>
+
+<!-- WHY US -->
+<section class="section" id="why" style="border-top:1px solid var(--border);">
+  <div class="sec-title">
+    <div class="eyebrow">◆ Why KoK YT0 ◆</div>
+    <h2>Why Choose Us?</h2>
+    <p>Trusted by hundreds of players</p>
+  </div>
+  <div class="why-grid">
+    <div class="why-card"><span class="why-icon">⚡</span><h3>Instant Delivery</h3><p>Robux in your account within minutes of payment.</p></div>
+    <div class="why-card"><span class="why-icon">🔒</span><h3>Zero Risk</h3><p>No password needed. Your account stays safe.</p></div>
+    <div class="why-card"><span class="why-icon">💰</span><h3>Best Prices</h3><p>Lowest prices with no hidden fees ever.</p></div>
+    <div class="why-card"><span class="why-icon">🎮</span><h3>All Platforms</h3><p>PC, mobile, tablet — any device that runs Roblox.</p></div>
+    <div class="why-card"><span class="why-icon">💬</span><h3>24/7 Support</h3><p>Always online to help with orders or questions.</p></div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="contact-section" id="contact">
+  <div class="contact-box">
+    <h2>📲 Get In Touch</h2>
+    <p>Have a question or need help with your order? Message us and we reply within minutes.</p>
+    <div class="contact-btns">
+      <a href="https://t.me/KoKYT0" class="c-btn tg" target="_blank">✈ Telegram</a>
+      <a href="https://wa.me/9647700000000" class="c-btn wa" target="_blank">📱 WhatsApp</a>
+      <a href="https://www.youtube.com/@KoK_YT0" class="c-btn yt" target="_blank">▶ YouTube</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>© 2025 <span class="brand">KoK YT0</span> — All Rights Reserved</p>
+  <p>Trusted Robux Store · Instant Delivery · Secure Payments · Real Robux Direct to Your Account</p>
+</footer>
+
+<!-- ══════════════ MODAL ══════════════ -->
+<div class="overlay" id="overlay" onclick="maybeClose(event)">
+  <div class="modal">
+
+    <div class="modal-top">
+      <button class="modal-close-x" onclick="closeModal()">✕</button>
+      <div class="modal-robux-icon">
+        <svg width="34" height="34" viewBox="0 0 100 100"><use href="#rx-gold"/></svg>
+      </div>
+      <h3>Complete Your Order</h3>
+      <div class="modal-amount" id="m-amount">1700 Robux</div>
+      <div class="modal-price-row">
+        <span class="modal-price" id="m-price">$7.49</span>
+        <span class="modal-price-old" id="m-old">$10.00</span>
+      </div>
+    </div>
+
+    <div class="modal-body">
+
+      <!-- Roblox Username -->
+      <div class="modal-section-label">Your Roblox Username</div>
+      <div class="username-row">
+        <input type="text" class="username-input" id="roblox-username" placeholder="Enter your Roblox username..." autocomplete="off"/>
+      </div>
+
+      <!-- Payment Tabs -->
+      <div class="modal-section-label">Payment Method</div>
+      <div class="pay-tabs">
+        <div class="pay-tab active" onclick="switchTab('card')">
+          <div class="pay-tab-icon">💳</div>
+          <div class="pay-tab-name">Card</div>
+          <div class="pay-tab-sub">Visa / Mastercard</div>
+        </div>
+        <div class="pay-tab" onclick="switchTab('crypto')">
+          <div class="pay-tab-icon">₿</div>
+          <div class="pay-tab-name">Crypto</div>
+          <div class="pay-tab-sub">USDT TRC20</div>
+        </div>
+      </div>
+
+      <!-- Card Panel (Stripe) -->
+      <div class="pay-panel active" id="panel-card">
+        <div class="stripe-card-wrap">
+          <div id="card-element"></div>
+          <div id="card-errors"></div>
+        </div>
+        <button class="stripe-pay-btn" id="pay-btn" onclick="handleStripePayment()">
+          <div class="spinner" id="spinner"></div>
+          <span id="pay-btn-text">Pay <span id="pay-btn-amount">$7.49</span> with Card</span>
+        </button>
+        <div class="stripe-badge">
+          Secured by
+          <svg viewBox="0 0 60 25" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <text x="0" y="18" font-family="Arial" font-weight="bold" font-size="16" fill="#999">stripe</text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Crypto Panel -->
+      <div class="pay-panel" id="panel-crypto">
+        <div class="crypto-addr-box">
+          <div class="crypto-network">USDT — TRC20 Network</div>
+          <div class="crypto-addr-label">Send to this wallet address</div>
+          <div class="crypto-addr-val">
+            <!-- ⚠️ Replace with your real USDT TRC20 address -->
+            <span id="usdt-address">YOUR_USDT_TRC20_ADDRESS_HERE</span>
+            <button class="copy-btn" id="copy-usdt" onclick="copyAddress()">Copy</button>
+          </div>
+        </div>
+        <div class="crypto-amount-box">
+          <span class="crypto-amount-label">Amount to Send</span>
+          <span class="crypto-amount-val" id="crypto-usdt-amount">~$7.49 USDT</span>
+        </div>
+        <div class="crypto-instr">
+          1. Open your crypto wallet (Binance, Trust Wallet, etc.)<br/>
+          2. Send exactly <strong id="crypto-exact-amount">$7.49 USDT</strong> to the address above<br/>
+          3. Make sure you use <strong>TRC20 network</strong><br/>
+          4. Click the button below and send us your <strong>transaction ID + Roblox username</strong>
+        </div>
+        <a href="https://t.me/KoKYT0" class="crypto-confirm-btn" target="_blank">
+          ✈ Send Confirmation on Telegram
+        </a>
+      </div>
+
+      <button class="modal-close-btn" onclick="closeModal()">Cancel ✕</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ── CONFIG ─────────────────────────────────────────
+  // ⚠️ Replace YOUR_USDT_TRC20_ADDRESS_HERE with your real wallet
+  const USDT_ADDRESS = 'YOUR_USDT_TRC20_ADDRESS_HERE';
+
+  // Stripe publishable key (test mode)
+  const stripe = Stripe('pk_test_51T7LZCEI620xL2jwfRxUw4s5iSy9Ext6s0gqH75YrLoprIffj9EqpdWw066FArEYkaGLZIwY1sFiQnDuVrAkUdSM00hlPOTp9');
+  const elements = stripe.elements();
+
+  const cardElement = elements.create('card', {
+    style: {
+      base: {
+        color: '#efefef',
+        fontFamily: "'Rajdhani', sans-serif",
+        fontSize: '16px',
+        fontWeight: '600',
+        '::placeholder': { color: '#666' },
+        iconColor: '#ffd700',
+      },
+      invalid: { color: '#ff6b6b', iconColor: '#ff6b6b' }
+    }
+  });
+  cardElement.mount('#card-element');
+  cardElement.on('change', e => {
+    document.getElementById('card-errors').textContent = e.error ? e.error.message : '';
+  });
+
+  // ── STATE ──────────────────────────────────────────
+  let currentAmountCents = 749;
+  let currentPriceStr = '$7.49';
+
+  // ── OPEN MODAL ─────────────────────────────────────
+  function openModal(robux, price, oldPrice, cents) {
+    currentAmountCents = cents;
+    currentPriceStr = price;
+
+    document.getElementById('m-amount').textContent = robux + ' Robux';
+    document.getElementById('m-price').textContent = price;
+    document.getElementById('m-old').textContent = 'was ' + oldPrice;
+    document.getElementById('pay-btn-amount').textContent = price;
+    document.getElementById('crypto-usdt-amount').textContent = '~' + price + ' USDT';
+    document.getElementById('crypto-exact-amount').textContent = price + ' USDT';
+    document.getElementById('usdt-address').textContent = USDT_ADDRESS;
+    document.getElementById('roblox-username').value = '';
+    document.getElementById('card-errors').textContent = '';
+    document.getElementById('copy-usdt').textContent = 'Copy';
+    document.getElementById('copy-usdt').classList.remove('copied');
+
+    switchTab('card');
+    document.getElementById('overlay').classList.add('on');
+  }
+
+  function closeModal() { document.getElementById('overlay').classList.remove('on'); }
+  function maybeClose(e) { if (e.target === document.getElementById('overlay')) closeModal(); }
+
+  function switchTab(name) {
+    document.querySelectorAll('.pay-tab').forEach((t, i) => {
+      t.classList.toggle('active', ['card','crypto'][i] === name);
+    });
+    document.querySelectorAll('.pay-panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('panel-' + name).classList.add('active');
+  }
+
+  // ── STRIPE PAYMENT ─────────────────────────────────
+  async function handleStripePayment() {
+    const username = document.getElementById('roblox-username').value.trim();
+    if (!username) {
+      document.getElementById('card-errors').textContent = 'Please enter your Roblox username first.';
+      document.getElementById('roblox-username').focus();
+      return;
+    }
+
+    const btn = document.getElementById('pay-btn');
+    const spinner = document.getElementById('spinner');
+    const btnText = document.getElementById('pay-btn-text');
+
+    btn.disabled = true;
+    spinner.style.display = 'block';
+    btnText.style.opacity = '0.5';
+    document.getElementById('card-errors').textContent = '';
+
+    // Create PaymentMethod
+    const { paymentMethod, error } = await stripe.createPaymentMethod({
+      type: 'card',
+      card: cardElement,
+      billing_details: { name: username }
+    });
+
+    if (error) {
+      document.getElementById('card-errors').textContent = error.message;
+      btn.disabled = false;
+      spinner.style.display = 'none';
+      btnText.style.opacity = '1';
+      return;
+    }
+
+    // ⚠️ NOTE: To actually charge the card you need a backend server.
+    // The paymentMethod.id below should be sent to your server which
+    // creates a PaymentIntent using your Stripe secret key.
+    // For now we show a success message and the order details for manual processing.
+
+    btn.disabled = false;
+    spinner.style.display = 'none';
+    btnText.style.opacity = '1';
+
+    // Show success — send order details to Telegram for manual fulfillment
+    document.getElementById('card-errors').style.color = '#4caf50';
+    document.getElementById('card-errors').textContent = '✓ Card verified! Redirecting to confirm order...';
+
+    setTimeout(() => {
+      const msg = encodeURIComponent(
+        `🎮 New Order!\n` +
+        `Package: ${document.getElementById('m-amount').textContent}\n` +
+        `Price: ${currentPriceStr}\n` +
+        `Roblox Username: ${username}\n` +
+        `Payment ID: ${paymentMethod.id}`
+      );
+      window.open(`https://t.me/KoKYT0?text=${msg}`, '_blank');
+      document.getElementById('card-errors').textContent = '';
+      document.getElementById('card-errors').style.color = '#ff6b6b';
+    }, 1500);
+  }
+
+  // ── COPY USDT ADDRESS ──────────────────────────────
+  function copyAddress() {
+    navigator.clipboard.writeText(USDT_ADDRESS).then(() => {
+      const btn = document.getElementById('copy-usdt');
+      btn.textContent = 'Copied!';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 2000);
+    });
+  }
+</script>
+</body>
+</html>
